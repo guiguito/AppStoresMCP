@@ -33,6 +33,13 @@ export const subtitle: JSONSchema7 = {
   default: false
 };
 
+/** App Store only: lookup returns the 5.5-inch iPhone set when an app has one, which developers often stop updating. */
+export const largestScreenshots: JSONSchema7 = {
+  type: 'boolean',
+  description: 'Return each device\'s largest, full-size screenshot set instead of the default one, which is outdated for some apps (default: false). Costs one extra request to Apple per 99 apps, shared with `subtitle`; the call fails if that request fails.',
+  default: false
+};
+
 /** Google Play search/list/similar/developer: summary cards lose descriptionHTML unless fullDetail is set. */
 export const playFullDetail: JSONSchema7 = {
   ...fullDetail,

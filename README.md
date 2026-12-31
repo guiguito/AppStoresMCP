@@ -83,10 +83,10 @@ The server exposes 19 comprehensive MCP tools for complete app store data access
 
 ### Apple App Store Tools (9 tools)
 
-1. **`app-store-app-details`** - Get detailed app information including metadata, ratings, and descriptions; optionally the subtitle and top in-app purchases with prices
+1. **`app-store-app-details`** - Get detailed app information including metadata, ratings, and descriptions; optionally the subtitle, up-to-date screenshots and top in-app purchases with prices
 2. **`app-store-app-reviews`** - Fetch app reviews with pagination and sorting options
 3. **`app-store-search`** - Search for apps (paginated via `page`)
-4. **`app-store-list`** - Get app lists from collections and categories (up to 200 results)
+4. **`app-store-list`** - Get app lists from collections and categories (up to 200 results for top free iPhone charts and top paid ones with a category, 100 for the others)
 5. **`app-store-developer`** - Get all apps by a specific developer
 6. **`app-store-privacy`** - Get detailed app privacy information and policies
 7. **`app-store-suggest`** - Get search suggestions for app discovery
@@ -96,6 +96,8 @@ The server exposes 19 comprehensive MCP tools for complete app store data access
 All tools return raw, unmodified data from the underlying scraping libraries to preserve complete information and metadata.
 
 App Store `app-details`, `search`, `list` (with `fullDetail`), `developer` and `similar` accept `subtitle: true` to also return each app's App Store subtitle (one extra request to Apple per 99 apps).
+
+The same tools except `search` accept `largestScreenshots: true` to return each device's largest, full-size screenshot set. Use it when an app's default screenshots are outdated. It shares its extra request with `subtitle`.
 
 ## Tool Configuration
 

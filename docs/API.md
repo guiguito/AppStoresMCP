@@ -459,6 +459,7 @@ Get detailed information about an Apple App Store app.
 | `ratings` | boolean | No | Also fetch the ratings histogram and merge `ratings` and `histogram` into the result (one extra request, default: false) |
 | `inAppPurchases` | boolean | No | Also return the app's top in-app purchases (up to 10, as on its App Store page) in `inAppPurchases`: `title`, numeric `price`, `currency`, `formattedPrice`, `subscription`, `subscriptionPeriod` (ISO 8601, e.g. `P1M`), priced in the `country` storefront. One extra request; the call fails if it fails (default: false) |
 | `subtitle` | boolean | No | Also return the App Store subtitle (the tagline under the app name, e.g. "Spanish, French, Chess & Math") in `subtitle` (default: false). One extra request to Apple per 99 apps; in the `country` storefront's language; omitted when the app has none or the extra request fails |
+| `largestScreenshots` | boolean | No | Return each device's largest, full-size screenshot set instead of the default one, which is outdated for some apps (default: false). One extra request to Apple per 99 apps, shared with `subtitle`; the call fails if it fails |
 
 #### Example Request
 
@@ -680,9 +681,10 @@ Get app lists from Apple App Store collections and categories. Returns up to 200
 | `category` | string | No | Category constant name. Popular categories: `GAMES` (6014), `BUSINESS` (6000), `EDUCATION` (6017), `ENTERTAINMENT` (6016), `FINANCE` (6015), `HEALTH_AND_FITNESS` (6013), `LIFESTYLE` (6012), `MUSIC` (6011), `NEWS` (6009), `PHOTO_AND_VIDEO` (6008), `PRODUCTIVITY` (6007), `SOCIAL_NETWORKING` (6005), `SPORTS` (6004), `TRAVEL` (6003), `UTILITIES` (6002), `WEATHER` (6001) |
 | `country` | string | No | Country code (default: "us") |
 | `lang` | string | No | Language code (default: "en") |
-| `num` | integer | No | Number of results (1-200, default: 50). No pagination available - increase this value to get more results. |
+| `num` | integer | No | Number of results (1-200, default: 50). No pagination available - increase this value to get more results. Only `topfreeapplications` and `toppaidapplications` with a `category` return more than 100 |
 | `fullDetail` | boolean | No | Return full app details (default: false) |
-| `subtitle` | boolean | No | Also return the App Store subtitle (the tagline under the app name, e.g. "Spanish, French, Chess & Math") in `subtitle` (default: false). One extra request to Apple per 99 apps; in the `country` storefront's language; omitted when the app has none or the extra request fails Requires `fullDetail: true` (rejected otherwise) |
+| `subtitle` | boolean | No | Also return the App Store subtitle (the tagline under the app name, e.g. "Spanish, French, Chess & Math") in `subtitle` (default: false). One extra request to Apple per 99 apps; in the `country` storefront's language; omitted when the app has none or the extra request fails. Requires `fullDetail: true` (rejected otherwise) |
+| `largestScreenshots` | boolean | No | Return each device's largest, full-size screenshot set instead of the default one, which is outdated for some apps (default: false). One extra request to Apple per 99 apps, shared with `subtitle`; the call fails if it fails. Requires `fullDetail: true` (rejected otherwise) |
 
 #### Example Request
 
@@ -714,6 +716,7 @@ Get all apps by a specific developer.
 | `country` | string | No | Country code (default: "us") |
 | `lang` | string | No | Language code (default: "en") |
 | `subtitle` | boolean | No | Also return the App Store subtitle (the tagline under the app name, e.g. "Spanish, French, Chess & Math") in `subtitle` (default: false). One extra request to Apple per 99 apps; in the `country` storefront's language; omitted when the app has none or the extra request fails |
+| `largestScreenshots` | boolean | No | Return each device's largest, full-size screenshot set instead of the default one, which is outdated for some apps (default: false). One extra request to Apple per 99 apps, shared with `subtitle`; the call fails if it fails |
 
 ### app-store-privacy
 
@@ -767,6 +770,7 @@ Find apps similar to a given app.
 | `country` | string | No | Country code (default: "us") |
 | `lang` | string | No | Language code for localized metadata |
 | `subtitle` | boolean | No | Also return the App Store subtitle (the tagline under the app name, e.g. "Spanish, French, Chess & Math") in `subtitle` (default: false). One extra request to Apple per 99 apps; in the `country` storefront's language; omitted when the app has none or the extra request fails |
+| `largestScreenshots` | boolean | No | Return each device's largest, full-size screenshot set instead of the default one, which is outdated for some apps (default: false). One extra request to Apple per 99 apps, shared with `subtitle`; the call fails if it fails |
 
 ### app-store-ratings
 
@@ -871,7 +875,7 @@ Behind a reverse proxy, set `TRUST_PROXY` (e.g. `1`). Otherwise all clients shar
 
 ## Best Practices
 
-1. **Use appropriate pagination** - `google-play-app-reviews` uses `nextPaginationToken`; `app-store-app-reviews` (pages 1-10) and `app-store-search` use `page`. Other list/search tools have no pagination: raise `num` up to the tool's limit (Play search 30, Play list 500, App Store list 200).
+1. **Use appropriate pagination** - `google-play-app-reviews` uses `nextPaginationToken`; `app-store-app-reviews` (pages 1-10) and `app-store-search` use `page`. Other list/search tools have no pagination: raise `num` up to the tool's limit (Play search 250, Play list 500, App Store list 200).
 2. **Handle raw data responses** - All tools return unmodified data from scraping libraries
 3. **Respect rate limits** - Implement backoff strategies and monitor rate limit headers
 4. **Cache responses** - App store data doesn't change frequently, cache when possible

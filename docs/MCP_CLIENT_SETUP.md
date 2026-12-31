@@ -328,10 +328,10 @@ Once configured, you should see 20 tools available in your MCP client:
 - `google-play-categories` - Get list of available categories
 
 **Apple App Store Tools (9 tools):**
-- `app-store-app-details` - Get detailed app information (optionally subtitle and in-app purchases)
+- `app-store-app-details` - Get detailed app information (optionally subtitle, up-to-date screenshots and in-app purchases)
 - `app-store-app-reviews` - Get app reviews with page-based pagination
 - `app-store-search` - Search for apps (paginated via `page`)
-- `app-store-list` - Get app lists from collections and categories (up to 200 results)
+- `app-store-list` - Get app lists from collections and categories (up to 200 results for top free iPhone charts and top paid ones with a category, 100 for the others)
 - `app-store-developer` - Get all apps by a specific developer
 - `app-store-privacy` - Get app privacy information
 - `app-store-suggest` - Get search suggestions

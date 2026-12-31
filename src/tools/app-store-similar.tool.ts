@@ -5,13 +5,14 @@
 import * as store from 'app-store-scraper-ts';
 import { JSONSchema7 } from 'json-schema';
 import { MCPTool } from '../types/mcp';
-import { appStoreAppId, appStoreIdOption, country, lang, subtitle } from './common';
+import { appStoreAppId, appStoreIdOption, country, lang, largestScreenshots, subtitle } from './common';
 
 interface AppStoreSimilarParams {
   appId: string;
   country?: string;
   lang?: string;
   subtitle?: boolean;
+  largestScreenshots?: boolean;
 }
 
 export class AppStoreSimilarTool implements MCPTool {
@@ -24,7 +25,8 @@ export class AppStoreSimilarTool implements MCPTool {
       appId: appStoreAppId,
       country,
       lang: lang(),
-      subtitle
+      subtitle,
+      largestScreenshots
     },
     required: ['appId'],
     additionalProperties: false
@@ -35,7 +37,8 @@ export class AppStoreSimilarTool implements MCPTool {
       ...appStoreIdOption(params.appId),
       country: params.country || 'us',
       ...(params.lang ? { lang: params.lang } : {}),
-      ...(params.subtitle ? { subtitle: true } : {})
+      ...(params.subtitle ? { subtitle: true } : {}),
+      ...(params.largestScreenshots ? { largestScreenshots: true } : {})
     });
   }
 }

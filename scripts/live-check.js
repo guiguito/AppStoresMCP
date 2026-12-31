@@ -20,11 +20,11 @@ const CALLS = {
   'google-play-datasafety': { appId: 'com.spotify.music' },
   'google-play-categories': {},
   'google-play-availability': { appId: 'com.venmo', countries: ['us', 'fr'] },
-  'app-store-app-details': { appId: 'com.duolingo.DuolingoMobile', subtitle: true, inAppPurchases: true },
+  'app-store-app-details': { appId: 'com.duolingo.DuolingoMobile', subtitle: true, inAppPurchases: true, largestScreenshots: true },
   'app-store-app-reviews': { appId: '324684580', sort: 'helpfulness' },
   'app-store-search': { query: 'duolingo', num: 3, subtitle: true },
-  'app-store-list': { num: 3, fullDetail: true, subtitle: true },
-  'app-store-developer': { devId: '324684583' },
+  'app-store-list': { num: 200 },
+  'app-store-developer': { devId: '324684583', subtitle: true, largestScreenshots: true },
   'app-store-privacy': { id: '324684580' },
   'app-store-suggest': { term: 'spot' },
   'app-store-similar': { appId: '324684580' },
@@ -37,7 +37,8 @@ const CHECKS = {
     || `releasedTimestamp=${app.releasedTimestamp} developerId=${app.developerId}`,
   'app-store-app-details': app => typeof app.subtitle === 'string' && app.subtitle.length > 0
     && Array.isArray(app.inAppPurchases) && app.inAppPurchases.length > 0 && typeof app.inAppPurchases[0].price === 'number'
-    || `subtitle=${app.subtitle} inAppPurchases=${JSON.stringify(app.inAppPurchases)?.slice(0, 80)}`,
+    && /\/\d{4}x\d{4}bb\./.test(app.screenshots[0]) // full size: lookup's are 392x696
+    || `subtitle=${app.subtitle} screenshot=${app.screenshots?.[0]} inAppPurchases=${JSON.stringify(app.inAppPurchases)?.slice(0, 80)}`,
   // 0.5.0: search continues past Play's first page for some queries, and summary cards lose descriptionHTML
   'google-play-search': apps => apps.length > 30 && apps.every(a => !('descriptionHTML' in a))
     || `${apps.length} results, descriptionHTML present: ${apps.some(a => 'descriptionHTML' in a)}`,
@@ -47,7 +48,9 @@ const CHECKS = {
   'app-store-privacy': p => typeof p.privacyPolicyUrl === 'string' || `privacyPolicyUrl=${p.privacyPolicyUrl}`,
   'app-store-app-reviews': reviews => reviews.every(r => Number.isInteger(r.voteSum) && Number.isInteger(r.voteCount)) || 'voteSum/voteCount missing',
   'app-store-search': apps => apps.some(a => typeof a.subtitle === 'string') || 'no subtitle in any result',
-  'app-store-list': apps => apps.some(a => typeof a.subtitle === 'string') || 'no subtitle in any result',
+  // 0.6.0: ranks 101-200 come from the App Store website; exactly 100 for ~10 min is possible while Apple refreshes a chart
+  'app-store-list': apps => apps.length > 100 || `only ${apps.length} apps, expected 200`,
+  'app-store-developer': apps => apps.some(a => typeof a.subtitle === 'string') || 'no subtitle in any result',
 };
 
 (async () => {

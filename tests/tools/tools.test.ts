@@ -110,6 +110,14 @@ describe('schemas', () => {
     }
   });
 
+  it('largestScreenshots is offered on the App Store tools that return screenshots', () => {
+    for (const tool of [new AppStoreAppDetailsTool(), new AppStoreDeveloperTool(), new AppStoreSimilarTool(), new AppStoreListTool()]) {
+      expect(Object.keys(tool.inputSchema.properties!)).toContain('largestScreenshots');
+    }
+    // search results are trimmed to essential fields, which have no screenshots
+    expect(Object.keys(new AppStoreSearchTool().inputSchema.properties!)).not.toContain('largestScreenshots');
+  });
+
   it('limits match library caps', () => {
     expect(valid(new AppStoreListTool(), { num: 200 })).toBe(true);
     expect(valid(new AppStoreListTool(), { num: 201 })).toBe(false);
@@ -141,6 +149,14 @@ describe('execute forwards the expected library options', () => {
       asMock, 'app', { appId: 'com.example.app', country: 'us' }],
     ['app-store-app-details subtitle', new AppStoreAppDetailsTool(), { appId: '1', subtitle: true },
       asMock, 'app', { id: '1', country: 'us', subtitle: true }],
+    ['app-store-app-details largestScreenshots', new AppStoreAppDetailsTool(), { appId: '1', largestScreenshots: true },
+      asMock, 'app', { id: '1', country: 'us', largestScreenshots: true }],
+    ['app-store-developer largestScreenshots', new AppStoreDeveloperTool(), { devId: '1', largestScreenshots: true },
+      asMock, 'developer', { devId: '1', country: 'us', lang: 'en', largestScreenshots: true }],
+    ['app-store-similar largestScreenshots', new AppStoreSimilarTool(), { appId: '1', largestScreenshots: true },
+      asMock, 'similar', { id: '1', country: 'us', largestScreenshots: true }],
+    ['app-store-list largestScreenshots', new AppStoreListTool(), { fullDetail: true, largestScreenshots: true },
+      asMock, 'list', { collection: 'topfreeapplications', country: 'us', lang: 'en', num: 50, fullDetail: true, largestScreenshots: true }],
     ['app-store-app-details inAppPurchases', new AppStoreAppDetailsTool(), { appId: 'com.example.app', inAppPurchases: true },
       asMock, 'app', { appId: 'com.example.app', country: 'us', inAppPurchases: true }],
     ['app-store-app-reviews', new AppStoreAppReviewsTool(), { appId: 'com.example.app', sort: 'helpfulness', page: 3 },
@@ -222,10 +238,11 @@ describe('Google Play summary results drop descriptionHTML (~85% of the payload 
   });
 });
 
-describe('app-store-list subtitle without fullDetail', () => {
+describe('app-store-list catalog options without fullDetail', () => {
   it('is rejected instead of silently ignored by the library', async () => {
     asMock.list!.mockClear();
     await expect(new AppStoreListTool().execute({ subtitle: true })).rejects.toThrow('fullDetail');
+    await expect(new AppStoreListTool().execute({ largestScreenshots: true })).rejects.toThrow('fullDetail');
     expect(asMock.list).not.toHaveBeenCalled();
   });
 });

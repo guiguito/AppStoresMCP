@@ -6,7 +6,7 @@ import * as store from 'app-store-scraper-ts';
 import type { ListOptions } from 'app-store-scraper-ts';
 import { JSONSchema7 } from 'json-schema';
 import { MCPTool } from '../types/mcp';
-import { country, fullDetail, lang, subtitle } from './common';
+import { country, fullDetail, lang, largestScreenshots, subtitle } from './common';
 
 interface AppStoreListParams {
   collection?: ListOptions['collection'];
@@ -16,6 +16,7 @@ interface AppStoreListParams {
   num?: number;
   fullDetail?: boolean;
   subtitle?: boolean;
+  largestScreenshots?: boolean;
 }
 
 export class AppStoreListTool implements MCPTool {
@@ -63,21 +64,24 @@ export class AppStoreListTool implements MCPTool {
       lang: lang('en'),
       num: {
         type: 'integer',
-        description: 'Number of results to return (default: 50, max: 200)',
+        description: 'Number of results to return (default: 50, max: 200). Above 100 only topfreeapplications, and toppaidapplications with a category, return more than 100',
         minimum: 1,
         maximum: 200,
         default: 50
       },
       fullDetail,
-      subtitle: { ...subtitle, description: `${subtitle.description} Requires fullDetail: true (RSS list entries are not looked up).` }
+      subtitle: { ...subtitle, description: `${subtitle.description} Requires fullDetail: true (RSS list entries are not looked up).` },
+      largestScreenshots: { ...largestScreenshots, description: `${largestScreenshots.description} Requires fullDetail: true.` }
     },
     additionalProperties: false
   };
 
   async execute(params: AppStoreListParams = {}): Promise<unknown> {
-    if (params.subtitle && !params.fullDetail) {
-      // The library would silently ignore it; say so instead of returning apps without subtitles
-      throw new Error('subtitle requires fullDetail: true (list entries without fullDetail are not looked up)');
+    for (const option of ['subtitle', 'largestScreenshots'] as const) {
+      if (params[option] && !params.fullDetail) {
+        // The library would silently ignore it; say so instead of returning apps without the data
+        throw new Error(`${option} requires fullDetail: true (list entries without fullDetail are not looked up)`);
+      }
     }
     const categories = store.constants.category as Record<string, NonNullable<ListOptions['category']>>;
     return store.list({
@@ -87,7 +91,8 @@ export class AppStoreListTool implements MCPTool {
       lang: params.lang || 'en',
       num: params.num || 50,
       fullDetail: params.fullDetail || false,
-      ...(params.subtitle ? { subtitle: true } : {})
+      ...(params.subtitle ? { subtitle: true } : {}),
+      ...(params.largestScreenshots ? { largestScreenshots: true } : {})
     });
   }
 }
